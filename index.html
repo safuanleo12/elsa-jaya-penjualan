@@ -30,22 +30,18 @@
     }
 
     html, body {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
       width: 100%;
       height: 100%;
+      margin: 0;
+      padding: 0;
       overflow: hidden;
-      background-color: var(--pwa-theme-color);
+      background-color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior: none;
-      transition: background-color 0.25s ease;
     }
 
-    /* Wrapper penuh layar edge-to-edge (fix celah kosong bawah pada iOS standalone PWA) */
+    /* Wrapper penuh layar edge-to-edge (fix bug 59px celah bawah iOS WebKit standalone) */
     .pwa-shell {
       position: fixed;
       top: 0;
@@ -303,22 +299,40 @@
       const btnRetryEl = document.getElementById('btnPwaRetry');
       const metaThemeEl = document.getElementById('pwaThemeColorMeta');
 
-      // 0. Pastikan tinggi shell selalu 100% penuh sampai dasar layar pada iOS standalone PWA
+      // 0. Fix bug WebKit iOS standalone (black-translucent + viewport-fit=cover memotong 59px di bawah)
       function syncStandaloneViewportHeight() {
         if (!shellEl) return;
-        const rectH = shellEl.getBoundingClientRect ? shellEl.getBoundingClientRect().height : 0;
-        const winH = window.innerHeight || 0;
-        if (window.navigator.standalone === true && winH > 0 && rectH < winH - 2) {
-          shellEl.style.height = winH + 'px';
+        const isIosStandalone = window.navigator.standalone === true;
+        if (isIosStandalone) {
+          const isPortrait = window.matchMedia
+            ? window.matchMedia('(orientation: portrait)').matches
+            : (window.innerHeight >= window.innerWidth);
+          const screenFullH = isPortrait
+            ? Math.max(window.screen.height || 0, window.screen.width || 0)
+            : Math.min(window.screen.height || 0, window.screen.width || 0);
+          const targetH = Math.max(window.innerHeight || 0, screenFullH);
+          if (targetH > 0) {
+            const pxVal = targetH + 'px';
+            document.documentElement.style.height = pxVal;
+            document.body.style.height = pxVal;
+            shellEl.style.height = pxVal;
+            shellEl.style.bottom = 'auto';
+          }
         } else {
+          document.documentElement.style.height = '100%';
+          document.body.style.height = '100%';
           shellEl.style.height = '100%';
+          shellEl.style.bottom = '0';
         }
       }
       syncStandaloneViewportHeight();
       window.addEventListener('resize', syncStandaloneViewportHeight);
       window.addEventListener('orientationchange', function() {
-        setTimeout(syncStandaloneViewportHeight, 120);
+        setTimeout(syncStandaloneViewportHeight, 150);
       });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncStandaloneViewportHeight);
+      }
 
       // 1. Daftarkan Service Worker untuk syarat installable PWA
       if ('serviceWorker' in navigator) {
