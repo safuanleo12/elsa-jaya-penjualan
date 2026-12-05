@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elsa-jaya-pwa-shell-v2';
+const CACHE_NAME = 'elsa-jaya-pwa-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',

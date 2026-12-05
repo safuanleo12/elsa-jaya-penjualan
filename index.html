@@ -30,33 +30,48 @@
     }
 
     html, body {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       background-color: var(--pwa-theme-color);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
       transition: background-color 0.25s ease;
     }
 
-    /* Wrapper penuh layar + aman terhadap notch/Dynamic Island iOS */
+    /* Wrapper penuh layar edge-to-edge (fix celah kosong bawah pada iOS standalone PWA) */
     .pwa-shell {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       display: flex;
       flex-direction: column;
       width: 100%;
       height: 100%;
-      height: 100dvh;
+      background-color: #ffffff;
+    }
+
+    /* Area status bar atas khusus notch / Dynamic Island iOS (mengikuti warna tab aktif) */
+    .pwa-top-safebar {
+      flex: 0 0 auto;
+      width: 100%;
+      height: env(safe-area-inset-top, 0px);
       background-color: var(--pwa-theme-color);
-      padding-top: env(safe-area-inset-top, 0px);
       transition: background-color 0.25s ease;
     }
 
     .pwa-frame {
       flex: 1 1 auto;
       width: 100%;
+      min-height: 0;
       height: 100%;
       border: 0;
       display: block;
@@ -228,7 +243,8 @@
   </style>
 </head>
 <body>
-  <div class="pwa-shell">
+  <div class="pwa-shell" id="pwaShell">
+    <div class="pwa-top-safebar" aria-hidden="true"></div>
     <iframe
       id="gasAppFrame"
       class="pwa-frame"
@@ -275,6 +291,7 @@
       const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyujBNG6L_o5s6zRgvC7B3UjCzZC53SBNmXgRNEfKS6cmhh6fJJkqwcKt-CE1F05fJ-0g/exec';
       const DISMISS_STORAGE_KEY = 'elsa_jaya_pwa_install_dismissed_v1';
 
+      const shellEl = document.getElementById('pwaShell');
       const frameEl = document.getElementById('gasAppFrame');
       const splashEl = document.getElementById('pwaSplash');
       const installBannerEl = document.getElementById('pwaInstallBanner');
@@ -286,9 +303,27 @@
       const btnRetryEl = document.getElementById('btnPwaRetry');
       const metaThemeEl = document.getElementById('pwaThemeColorMeta');
 
+      // 0. Pastikan tinggi shell selalu 100% penuh sampai dasar layar pada iOS standalone PWA
+      function syncStandaloneViewportHeight() {
+        if (!shellEl) return;
+        const rectH = shellEl.getBoundingClientRect ? shellEl.getBoundingClientRect().height : 0;
+        const winH = window.innerHeight || 0;
+        if (window.navigator.standalone === true && winH > 0 && rectH < winH - 2) {
+          shellEl.style.height = winH + 'px';
+        } else {
+          shellEl.style.height = '100%';
+        }
+      }
+      syncStandaloneViewportHeight();
+      window.addEventListener('resize', syncStandaloneViewportHeight);
+      window.addEventListener('orientationchange', function() {
+        setTimeout(syncStandaloneViewportHeight, 120);
+      });
+
       // 1. Daftarkan Service Worker untuk syarat installable PWA
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
+          syncStandaloneViewportHeight();
           navigator.serviceWorker.register('./sw.js').catch(function() {});
         });
       }
