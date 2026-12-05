@@ -2,31 +2,17 @@
 
 Paket ini membungkus Web App Google Apps Script Anda menjadi **Progressive Web App (PWA)** asli agar bisa diinstal di **Android, iPhone/iPad, dan Desktop (Windows/Mac)** serta terbuka **full-screen tanpa address bar**.
 
-## Isi Paket
-- `index.html` — Shell PWA full-screen (terhubung ke URL deployment Web App GAS Anda + sinkron warna status bar otomatis sesuai tab aktif + splash screen + tombol Install Aplikasi).
+## Isi Paket (Semua di 1 Folder — Tanpa Subfolder)
+Upload **semua file** di bawah ini langsung ke halaman utama (*root*) repository GitHub Anda:
+- `index.html` — Shell PWA full-screen (terhubung ke URL deployment Web App GAS Anda + sinkron warna status bar otomatis + splash screen + tombol Install Aplikasi).
 - `manifest.json` — Konfigurasi PWA (`display: standalone`, nama aplikasi, warna tema, dan ikon).
-- `sw.js` — Service Worker ringan (agar memenuhi syarat Installable PWA tanpa men-cache data real-time GAS).
-- `icons/` — Ikon aplikasi resmi dari logo EJS (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`).
+- `sw.js` — Service Worker anti-gagal (memenuhi syarat Installable PWA tanpa men-cache data real-time GAS).
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png` — Ikon aplikasi resmi logo EJS.
+- `.nojekyll` — Menjaga GitHub Pages menyajikan semua file statis apa adanya.
 
-## Cara Deploy Gratis (Pilih Salah Satu — 1–2 Menit)
-
-### Opsi 1 (Tercepat — Drag & Drop di Netlify Drop)
-1. Buka **https://app.netlify.com/drop** (login gratis).
-2. Tarik (drag & drop) folder `pwa-elsa-jaya` (atau file `pwa-elsa-jaya.zip`) ke halaman tersebut.
-3. Anda langsung mendapat link HTTPS (misalnya `https://elsa-jaya-sales.netlify.app`).
-
-### Opsi 2 (Cloudflare Pages — Gratis & Cepat)
-1. Buka **https://dash.cloudflare.com** → **Workers & Pages** → **Create** → **Pages** → **Upload assets**.
-2. Beri nama project (misalnya `elsa-jaya-penjualan`), lalu upload folder `pwa-elsa-jaya` / file `pwa-elsa-jaya.zip`.
-3. Klik **Deploy site** → langsung dapat link `https://elsa-jaya-penjualan.pages.dev`.
-
-### Opsi 3 (GitHub Pages — Gratis)
-1. Buat repository baru di GitHub, upload seluruh isi folder `pwa-elsa-jaya`.
-2. Masuk **Settings → Pages → Source: Deploy from a branch (`main` / root)**.
-
-## Cara Instal di HP & Laptop
-- **Android (Chrome)**: Buka link PWA → ketuk tombol **Install** pada banner bawah (atau menu `⋮` → **Install app**).
-- **iPhone / iPad (Safari)**: Buka link PWA di **Safari** → ketuk tombol **Share (ikon kotak panah ke atas)** → pilih **Tambah ke Layar Utama (Add to Home Screen)** → ketuk **Tambah**.
-- **PC / Laptop (Chrome / Edge)**: Buka link PWA → klik tombol **Install** di banner bawah atau ikon Install di ujung kanan address bar.
-
-> **Info Update GAS:** Jika suatu saat Anda membuat **New Deployment** di Google Apps Script (yang mengubah URL `/exec`), cukup ganti URL di file `index.html` (2 tempat: atribut `src` pada `<iframe>` dan konstanta `GAS_WEBAPP_URL`). Jika Anda memakai **Manage Deployments → Edit → New Version**, URL `/exec` tetap sama dan PWA otomatis memakai versi terbaru!
+## Cara Upload ke GitHub (Anti Gagal!)
+1. Ekstrak file `pwa-elsa-jaya.zip` ke satu folder di komputer Anda.
+2. Buka repository GitHub Anda → klik **Add file** → **Upload files**.
+3. Klik **choose your files** → tekan **`Ctrl + A`** (pilih SEMUA file sekaligus: `index.html`, `manifest.json`, `sw.js`, dan semua file `.png`) → klik **Open**.
+4. Klik tombol hijau **Commit changes**, tunggu 1–2 menit.
+5. Buka link GitHub Pages Anda di Chrome Android / Safari iPhone / PC, lakukan **refresh 1x**, lalu klik **Install**!

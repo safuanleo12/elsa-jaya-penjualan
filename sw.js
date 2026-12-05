@@ -1,19 +1,24 @@
-const CACHE_NAME = 'elsa-jaya-pwa-shell-v1';
+const CACHE_NAME = 'elsa-jaya-pwa-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png'
 ];
 
 self.addEventListener('install', function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(SHELL_ASSETS);
+      // Cache tiap file satu per satu agar 1 file yang gagal tidak menggagalkan instalasi Service Worker
+      return Promise.all(
+        SHELL_ASSETS.map(function(assetUrl) {
+          return cache.add(assetUrl).catch(function() {});
+        })
+      );
     }).then(function() {
       return self.skipWaiting();
     })
@@ -41,19 +46,18 @@ self.addEventListener('fetch', function(event) {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Jangan pernah intercept request ke Google Apps Script / domain lain agar data selalu real-time
+  // Jangan intercept request ke Google Apps Script / domain lain agar data selalu real-time
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Untuk file shell lokal (HTML, manifest, icons): network-first dengan fallback cache
   event.respondWith(
     fetch(req)
       .then(function(networkRes) {
         if (networkRes && networkRes.status === 200) {
           const cloned = networkRes.clone();
           caches.open(CACHE_NAME).then(function(cache) {
-            cache.put(req, cloned);
+            cache.put(req, cloned).catch(function() {});
           });
         }
         return networkRes;
