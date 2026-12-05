@@ -356,23 +356,45 @@
       }
       setTimeout(hideSplash, 7000);
 
-      // 3. Sinkronisasi warna status bar native PWA dengan warna tab aktif di dalam Web App GAS
-      const allowedColors = {
-        '#1e40af': true,
-        '#b91c1c': true,
-        '#6d28d9': true,
-        '#c2410c': true,
-        '#15803d': true,
-        '#0f766e': true
+      // 3. Sinkronisasi warna status bar native PWA (Android & iOS) dengan warna tab aktif di dalam Web App GAS
+      const tabThemePalette = {
+        piutang:  { color: '#1e40af', bg: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' },
+        overdue:  { color: '#b91c1c', bg: 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)' },
+        customer: { color: '#6d28d9', bg: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)' },
+        harga:    { color: '#c2410c', bg: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)' },
+        walog:    { color: '#15803d', bg: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)' },
+        salary:   { color: '#0f766e', bg: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)' }
       };
+      const allowedColors = {
+        '#1e40af': tabThemePalette.piutang,
+        '#b91c1c': tabThemePalette.overdue,
+        '#6d28d9': tabThemePalette.customer,
+        '#c2410c': tabThemePalette.harga,
+        '#15803d': tabThemePalette.walog,
+        '#0f766e': tabThemePalette.salary
+      };
+      const topSafebarEl = document.querySelector('.pwa-top-safebar');
+
+      function applyPwaStatusBarTheme(entry) {
+        if (!entry) return;
+        document.documentElement.style.setProperty('--pwa-theme-color', entry.color);
+        if (topSafebarEl) {
+          topSafebarEl.style.background = entry.bg;
+        }
+        if (metaThemeEl) {
+          metaThemeEl.setAttribute('content', entry.color);
+        }
+      }
+
       window.addEventListener('message', function(event) {
         try {
           const data = event && event.data;
           if (!data || data.type !== 'ELSA_JAYA_TAB_THEME') return;
-          const color = String(data.color || '').trim().toLowerCase();
-          if (!allowedColors[color]) return;
-          document.documentElement.style.setProperty('--pwa-theme-color', color);
-          if (metaThemeEl) metaThemeEl.setAttribute('content', color);
+          const tabKey = String(data.tab || '').trim().toLowerCase();
+          const colorKey = String(data.color || '').trim().toLowerCase();
+          const matched = tabThemePalette[tabKey] || allowedColors[colorKey];
+          if (!matched) return;
+          applyPwaStatusBarTheme(matched);
         } catch (err) {}
       });
 
