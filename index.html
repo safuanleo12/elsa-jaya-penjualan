@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" id="pwaThemeColorMeta" content="#1e40af">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Elsa Jaya">
+  <meta name="application-name" content="Elsa Jaya">
+  <meta name="description" content="Aplikasi Data Piutang, Tagihan Jatuh Tempo, Customer, Harga Jual, Log WA &amp; Salary PT Elsa Jaya Spunbond.">
+
+  <title>PT ELSA JAYA SPUNBOND - DATA PENJUALAN</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <style>
+    :root {
+      --pwa-theme-color: #1e40af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--pwa-theme-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Wrapper penuh layar + aman terhadap notch/Dynamic Island iOS */
+    .pwa-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: var(--pwa-theme-color);
+      padding-top: env(safe-area-inset-top, 0px);
+      transition: background-color 0.25s ease;
+    }
+
+    .pwa-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background-color: #f1f5f9;
+    }
+
+    /* Splash Screen saat Google Apps Script memuat */
+    .pwa-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: linear-gradient(145deg, #2563eb 0%, #1e3a8a 100%);
+      color: #ffffff;
+      text-align: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .pwa-splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .pwa-splash-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+    }
+    .pwa-splash-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .pwa-splash-sub {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .pwa-spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: pwaSpin 0.8s linear infinite;
+      margin-top: 4px;
+    }
+    @keyframes pwaSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Banner Install PWA (muncul hanya jika belum dijalankan sebagai aplikasi terinstal) */
+    .pwa-install-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 9500;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .pwa-install-banner.is-visible {
+      display: flex;
+    }
+    .pwa-install-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .pwa-install-copy {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .pwa-install-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .pwa-install-desc {
+      font-size: 0.70rem;
+      color: #475569;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .pwa-install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pwa-btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pwa-btn-close {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Overlay Offline */
+    .pwa-offline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9600;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pwa-offline-overlay.is-visible {
+      display: flex;
+    }
+    .pwa-offline-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.30);
+    }
+    .pwa-offline-card h2 {
+      font-size: 1rem;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .pwa-offline-card p {
+      font-size: 0.78rem;
+      color: #475569;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="pwa-shell">
+    <iframe
+      id="gasAppFrame"
+      class="pwa-frame"
+      src="https://script.google.com/macros/s/AKfycbyujBNG6L_o5s6zRgvC7B3UjCzZC53SBNmXgRNEfKS6cmhh6fJJkqwcKt-CE1F05fJ-0g/exec"
+      title="PT Elsa Jaya Spunbond - Data Penjualan"
+      allow="camera; microphone; clipboard-write; clipboard-read; geolocation; fullscreen"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </div>
+
+  <!-- Splash Screen -->
+  <div id="pwaSplash" class="pwa-splash" role="status" aria-live="polite">
+    <img src="./icons/icon-192.png" alt="Logo Elsa Jaya" class="pwa-splash-logo">
+    <div class="pwa-splash-title">PT ELSA JAYA SPUNBOND</div>
+    <div class="pwa-splash-sub">Memuat Sistem Data Penjualan...</div>
+    <div class="pwa-spinner"></div>
+  </div>
+
+  <!-- Banner Install Aplikasi (Android/Desktop & Panduan iPhone) -->
+  <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="Install Aplikasi Elsa Jaya">
+    <img src="./icons/icon-192.png" alt="Elsa Jaya" class="pwa-install-icon">
+    <div class="pwa-install-copy">
+      <div class="pwa-install-title" id="pwaInstallTitle">Pasang Aplikasi Elsa Jaya</div>
+      <div class="pwa-install-desc" id="pwaInstallDesc">Buka full-screen tanpa address bar seperti aplikasi native.</div>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" id="btnPwaInstall" class="pwa-btn-primary">Install</button>
+      <button type="button" id="btnPwaDismiss" class="pwa-btn-close" aria-label="Tutup">&times;</button>
+    </div>
+  </div>
+
+  <!-- Overlay saat Offline -->
+  <div id="pwaOfflineOverlay" class="pwa-offline-overlay" role="alertdialog" aria-modal="true">
+    <div class="pwa-offline-card">
+      <h2>Koneksi Internet Terputus</h2>
+      <p>Aplikasi memerlukan koneksi internet untuk mengambil data penjualan terbaru dari server Elsa Jaya.</p>
+      <button type="button" class="pwa-btn-primary" id="btnPwaRetry" style="width:100%; padding:10px 14px;">Muat Ulang Aplikasi</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyujBNG6L_o5s6zRgvC7B3UjCzZC53SBNmXgRNEfKS6cmhh6fJJkqwcKt-CE1F05fJ-0g/exec';
+      const DISMISS_STORAGE_KEY = 'elsa_jaya_pwa_install_dismissed_v1';
+
+      const frameEl = document.getElementById('gasAppFrame');
+      const splashEl = document.getElementById('pwaSplash');
+      const installBannerEl = document.getElementById('pwaInstallBanner');
+      const installTitleEl = document.getElementById('pwaInstallTitle');
+      const installDescEl = document.getElementById('pwaInstallDesc');
+      const btnInstallEl = document.getElementById('btnPwaInstall');
+      const btnDismissEl = document.getElementById('btnPwaDismiss');
+      const offlineOverlayEl = document.getElementById('pwaOfflineOverlay');
+      const btnRetryEl = document.getElementById('btnPwaRetry');
+      const metaThemeEl = document.getElementById('pwaThemeColorMeta');
+
+      // 1. Daftarkan Service Worker untuk syarat installable PWA
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+      }
+
+      // 2. Sembunyikan Splash Screen begitu iframe selesai dimuat (plus fallback timeout 7 detik)
+      let splashClosed = false;
+      function hideSplash() {
+        if (splashClosed) return;
+        splashClosed = true;
+        if (splashEl) splashEl.classList.add('is-hidden');
+      }
+      if (frameEl) {
+        frameEl.addEventListener('load', function() {
+          setTimeout(hideSplash, 250);
+        });
+      }
+      setTimeout(hideSplash, 7000);
+
+      // 3. Sinkronisasi warna status bar native PWA dengan warna tab aktif di dalam Web App GAS
+      const allowedColors = {
+        '#1e40af': true,
+        '#b91c1c': true,
+        '#6d28d9': true,
+        '#c2410c': true,
+        '#15803d': true,
+        '#0f766e': true
+      };
+      window.addEventListener('message', function(event) {
+        try {
+          const data = event && event.data;
+          if (!data || data.type !== 'ELSA_JAYA_TAB_THEME') return;
+          const color = String(data.color || '').trim().toLowerCase();
+          if (!allowedColors[color]) return;
+          document.documentElement.style.setProperty('--pwa-theme-color', color);
+          if (metaThemeEl) metaThemeEl.setAttribute('content', color);
+        } catch (err) {}
+      });
+
+      // 4. Deteksi mode standalone & tampilkan tombol Install pintar (Android/Desktop & iPhone Safari)
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+
+      let deferredPrompt = null;
+      function isDismissedRecently() {
+        try {
+          const raw = localStorage.getItem(DISMISS_STORAGE_KEY);
+          if (!raw) return false;
+          return (Date.now() - Number(raw)) < (3 * 24 * 60 * 60 * 1000);
+        } catch (e) {
+          return false;
+        }
+      }
+      function saveDismiss() {
+        try { localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now())); } catch (e) {}
+      }
+
+      if (!isStandalone) {
+        window.addEventListener('beforeinstallprompt', function(e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (!isDismissedRecently() && installBannerEl) {
+            installTitleEl.textContent = 'Install Aplikasi Elsa Jaya';
+            installDescEl.textContent = 'Buka layar penuh tanpa address bar langsung dari layar utama.';
+            btnInstallEl.style.display = 'inline-block';
+            btnInstallEl.textContent = 'Install';
+            installBannerEl.classList.add('is-visible');
+          }
+        });
+
+        // Panduan khusus Safari iPhone/iPad (karena iOS tidak punya beforeinstallprompt)
+        const ua = navigator.userAgent || '';
+        const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+        if (isIos && isSafari && !isDismissedRecently() && installBannerEl) {
+          setTimeout(function() {
+            if (!deferredPrompt) {
+              installTitleEl.textContent = 'Pasang di Layar Utama iPhone';
+              installDescEl.textContent = 'Ketuk tombol Bagikan (Share), lalu pilih "Tambah ke Layar Utama".';
+              btnInstallEl.style.display = 'none';
+              installBannerEl.classList.add('is-visible');
+            }
+          }, 2200);
+        }
+      }
+
+      if (btnInstallEl) {
+        btnInstallEl.addEventListener('click', function() {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function() {
+            deferredPrompt = null;
+            if (installBannerEl) installBannerEl.classList.remove('is-visible');
+          }).catch(function() {});
+        });
+      }
+
+      if (btnDismissEl) {
+        btnDismissEl.addEventListener('click', function() {
+          saveDismiss();
+          if (installBannerEl) installBannerEl.classList.remove('is-visible');
+        });
+      }
+
+      window.addEventListener('appinstalled', function() {
+        if (installBannerEl) installBannerEl.classList.remove('is-visible');
+      });
+
+      // 5. Penanganan status Online / Offline
+      function syncNetworkStatus() {
+        if (!offlineOverlayEl) return;
+        if (navigator.onLine === false) {
+          offlineOverlayEl.classList.add('is-visible');
+        } else {
+          offlineOverlayEl.classList.remove('is-visible');
+        }
+      }
+      window.addEventListener('online', function() {
+        syncNetworkStatus();
+        if (frameEl) frameEl.src = GAS_WEBAPP_URL;
+      });
+      window.addEventListener('offline', syncNetworkStatus);
+      syncNetworkStatus();
+
+      if (btnRetryEl) {
+        btnRetryEl.addEventListener('click', function() {
+          if (navigator.onLine !== false) {
+            offlineOverlayEl.classList.remove('is-visible');
+            if (frameEl) frameEl.src = GAS_WEBAPP_URL;
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
