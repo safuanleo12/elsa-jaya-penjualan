@@ -1,71 +1,57 @@
-const CACHE_NAME = 'elsa-jaya-pwa-shell-v5';
+const CACHE_NAME = 'elsa-jaya-penjualan-shell-v1';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon-32.png',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png',
-  './favicon-32.png'
+  './apple-touch-icon.png'
 ];
 
-self.addEventListener('install', function(event) {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(function(cache) {
-      // Cache tiap file satu per satu agar 1 file yang gagal tidak menggagalkan instalasi Service Worker
-      return Promise.all(
-        SHELL_ASSETS.map(function(assetUrl) {
-          return cache.add(assetUrl).catch(function() {});
-        })
-      );
-    }).then(function() {
-      return self.skipWaiting();
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
   );
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', function(event) {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(function(keys) {
-      return Promise.all(
-        keys.filter(function(key) {
-          return key !== CACHE_NAME;
-        }).map(function(oldKey) {
-          return caches.delete(oldKey);
-        })
-      );
-    }).then(function() {
-      return self.clients.claim();
-    })
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key.startsWith('elsa-jaya-penjualan-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
   );
+  self.clients.claim();
 });
 
-self.addEventListener('fetch', function(event) {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
 
-  const url = new URL(req.url);
-  // Jangan intercept request ke Google Apps Script / domain lain agar data selalu real-time
-  if (url.origin !== self.location.origin) {
+  // Jangan pernah cache Google Apps Script atau request non-GET
+  if (
+    event.request.method !== 'GET' ||
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com')
+  ) {
     return;
   }
 
-  event.respondWith(
-    fetch(req)
-      .then(function(networkRes) {
-        if (networkRes && networkRes.status === 200) {
-          const cloned = networkRes.clone();
-          caches.open(CACHE_NAME).then(function(cache) {
-            cache.put(req, cloned).catch(function() {});
-          });
-        }
-        return networkRes;
-      })
-      .catch(function() {
-        return caches.match(req).then(function(cached) {
-          return cached || caches.match('./index.html');
-        });
-      })
-  );
+  // Hanya tangani aset di dalam scope repo ini
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const cloned = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+  }
 });
