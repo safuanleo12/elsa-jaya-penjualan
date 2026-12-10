@@ -1,9 +1,10 @@
 {
-  "id": "./",
+  "id": "elsa-jaya-data-penjualan-pwa-v1",
   "name": "PT Elsa Jaya Spunbond - Data Penjualan",
   "short_name": "Elsa Jaya",
   "description": "Aplikasi Data Piutang, Tagihan Jatuh Tempo, Customer, Harga Jual, Log WA & Salary PT Elsa Jaya Spunbond.",
   "lang": "id",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
