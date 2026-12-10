@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Elsa Jaya">
   <meta name="application-name" content="Elsa Jaya">
-  <meta name="description" content="Aplikasi Data Piutang, Tagihan Jatuh Tempo, Customer, Harga Jual, Log WA &amp; Salary PT Elsa Jaya Spunbond.">
+  <meta name="description" content="Aplikasi Data Piutang, Tagihan Jatuh Tempo, Customer, Harga Jual, Log WA & Salary PT Elsa Jaya Spunbond.">
 
   <title>PT ELSA JAYA SPUNBOND - DATA PENJUALAN</title>
 
@@ -41,7 +41,6 @@
       overscroll-behavior: none;
     }
 
-    /* Wrapper penuh layar edge-to-edge (fix bug 59px celah bawah iOS WebKit standalone) */
     .pwa-shell {
       position: fixed;
       top: 0;
@@ -55,7 +54,6 @@
       background-color: #ffffff;
     }
 
-    /* Area status bar atas khusus notch / Dynamic Island iOS (mengikuti warna tab aktif) */
     .pwa-top-safebar {
       flex: 0 0 auto;
       width: 100%;
@@ -74,7 +72,6 @@
       background-color: #f1f5f9;
     }
 
-    /* Splash Screen saat Google Apps Script memuat */
     .pwa-splash {
       position: fixed;
       inset: 0;
@@ -124,7 +121,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Banner Install PWA (muncul hanya jika belum dijalankan sebagai aplikasi terinstal) */
     .pwa-install-banner {
       position: fixed;
       left: 12px;
@@ -200,7 +196,6 @@
       justify-content: center;
     }
 
-    /* Overlay Offline */
     .pwa-offline-overlay {
       position: fixed;
       inset: 0;
@@ -260,7 +255,7 @@
     <div class="pwa-spinner"></div>
   </div>
 
-  <!-- Banner Install Aplikasi (Android/Desktop & Panduan iPhone) -->
+  <!-- Banner Install Aplikasi -->
   <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="Install Aplikasi Elsa Jaya">
     <img src="./icon-192.png" alt="Elsa Jaya" class="pwa-install-icon">
     <div class="pwa-install-copy">
@@ -269,7 +264,7 @@
     </div>
     <div class="pwa-install-actions">
       <button type="button" id="btnPwaInstall" class="pwa-btn-primary">Install</button>
-      <button type="button" id="btnPwaDismiss" class="pwa-btn-close" aria-label="Tutup">&times;</button>
+      <button type="button" id="btnPwaDismiss" class="pwa-btn-close" aria-label="Tutup">×</button>
     </div>
   </div>
 
@@ -285,7 +280,7 @@
   <script>
     (function() {
       const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyujBNG6L_o5s6zRgvC7B3UjCzZC53SBNmXgRNEfKS6cmhh6fJJkqwcKt-CE1F05fJ-0g/exec';
-      const DISMISS_STORAGE_KEY = 'elsa_jaya_pwa_install_dismissed_v1';
+      const DISMISS_STORAGE_KEY = 'ejs_penjualan_pwa_install_dismissed_v1';
 
       const shellEl = document.getElementById('pwaShell');
       const frameEl = document.getElementById('gasAppFrame');
@@ -298,8 +293,8 @@
       const offlineOverlayEl = document.getElementById('pwaOfflineOverlay');
       const btnRetryEl = document.getElementById('btnPwaRetry');
       const metaThemeEl = document.getElementById('pwaThemeColorMeta');
+      const topSafebarEl = document.querySelector('.pwa-top-safebar');
 
-      // 0. Fix bug WebKit iOS standalone (black-translucent + viewport-fit=cover memotong 59px di bawah)
       function syncStandaloneViewportHeight() {
         if (!shellEl) return;
         const isIosStandalone = window.navigator.standalone === true;
@@ -334,15 +329,19 @@
         window.visualViewport.addEventListener('resize', syncStandaloneViewportHeight);
       }
 
-      // 1. Daftarkan Service Worker untuk syarat installable PWA
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
           syncStandaloneViewportHeight();
-          navigator.serviceWorker.register('./sw.js').catch(function() {});
+          navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+            .then(function(reg) {
+              if (reg && typeof reg.update === 'function') {
+                reg.update().catch(function() {});
+              }
+            })
+            .catch(function() {});
         });
       }
 
-      // 2. Sembunyikan Splash Screen begitu iframe selesai dimuat (plus fallback timeout 7 detik)
       let splashClosed = false;
       function hideSplash() {
         if (splashClosed) return;
@@ -356,7 +355,6 @@
       }
       setTimeout(hideSplash, 7000);
 
-      // 3. Sinkronisasi warna status bar native PWA (Android & iOS) dengan warna tab aktif di dalam Web App GAS
       const tabThemePalette = {
         piutang:  { color: '#1e40af', bg: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' },
         overdue:  { color: '#b91c1c', bg: 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)' },
@@ -373,17 +371,12 @@
         '#15803d': tabThemePalette.walog,
         '#0f766e': tabThemePalette.salary
       };
-      const topSafebarEl = document.querySelector('.pwa-top-safebar');
 
       function applyPwaStatusBarTheme(entry) {
         if (!entry) return;
         document.documentElement.style.setProperty('--pwa-theme-color', entry.color);
-        if (topSafebarEl) {
-          topSafebarEl.style.background = entry.bg;
-        }
-        if (metaThemeEl) {
-          metaThemeEl.setAttribute('content', entry.color);
-        }
+        if (topSafebarEl) topSafebarEl.style.background = entry.bg;
+        if (metaThemeEl) metaThemeEl.setAttribute('content', entry.color);
       }
 
       window.addEventListener('message', function(event) {
@@ -393,12 +386,10 @@
           const tabKey = String(data.tab || '').trim().toLowerCase();
           const colorKey = String(data.color || '').trim().toLowerCase();
           const matched = tabThemePalette[tabKey] || allowedColors[colorKey];
-          if (!matched) return;
-          applyPwaStatusBarTheme(matched);
+          if (matched) applyPwaStatusBarTheme(matched);
         } catch (err) {}
       });
 
-      // 4. Deteksi mode standalone & tampilkan tombol Install pintar (Android/Desktop & iPhone Safari)
       const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
         window.navigator.standalone === true;
 
@@ -429,7 +420,6 @@
           }
         });
 
-        // Panduan khusus Safari iPhone/iPad (karena iOS tidak punya beforeinstallprompt)
         const ua = navigator.userAgent || '';
         const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
@@ -467,7 +457,6 @@
         if (installBannerEl) installBannerEl.classList.remove('is-visible');
       });
 
-      // 5. Penanganan status Online / Offline
       function syncNetworkStatus() {
         if (!offlineOverlayEl) return;
         if (navigator.onLine === false) {
