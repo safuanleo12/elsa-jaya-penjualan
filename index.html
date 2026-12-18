@@ -6,10 +6,23 @@
   <meta name="theme-color" id="pwaThemeColorMeta" content="#1e40af">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" id="pwaAppleStatusBarMeta" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Elsa Jaya">
   <meta name="application-name" content="Elsa Jaya">
   <meta name="description" content="Aplikasi Data Piutang, Tagihan Jatuh Tempo, Customer, Harga Jual, Log WA & Salary PT Elsa Jaya Spunbond.">
+
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('ejs_pwa_theme_mode_v1') === 'dark') {
+          document.documentElement.classList.add('pwa-amoled-dark');
+          document.documentElement.style.setProperty('--pwa-theme-color', '#000000');
+          var mt = document.getElementById('pwaThemeColorMeta');
+          if (mt) mt.setAttribute('content', '#000000');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <title>PT ELSA JAYA SPUNBOND - DATA PENJUALAN</title>
 
@@ -59,7 +72,7 @@
       width: 100%;
       height: env(safe-area-inset-top, 0px);
       background-color: var(--pwa-theme-color);
-      transition: background-color 0.25s ease;
+      transition: background-color 0.25s ease, background 0.25s ease;
     }
 
     .pwa-frame {
@@ -231,6 +244,56 @@
       margin-bottom: 14px;
       line-height: 1.45;
     }
+
+    /* ================= DARK MODE AMOLED HITAM PEKAT (#000000) ================= */
+    html.pwa-amoled-dark,
+    html.pwa-amoled-dark body,
+    html.pwa-amoled-dark .pwa-shell,
+    html.pwa-amoled-dark .pwa-frame {
+      background-color: #000000 !important;
+      color-scheme: dark;
+    }
+    html.pwa-amoled-dark .pwa-top-safebar {
+      background: #000000 !important;
+      background-color: #000000 !important;
+    }
+    html.pwa-amoled-dark .pwa-splash {
+      background: #000000 !important;
+    }
+    html.pwa-amoled-dark .pwa-splash-logo {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+    }
+    html.pwa-amoled-dark .pwa-install-banner {
+      background: #090b10;
+      color: #f8fafc;
+      border-color: #242d3f;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+    }
+    html.pwa-amoled-dark .pwa-install-title {
+      color: #f8fafc;
+    }
+    html.pwa-amoled-dark .pwa-install-desc {
+      color: #94a3b8;
+    }
+    html.pwa-amoled-dark .pwa-btn-close {
+      background: #141925;
+      border-color: #2b3548;
+      color: #cbd5e1;
+    }
+    html.pwa-amoled-dark .pwa-offline-overlay {
+      background: rgba(0, 0, 0, 0.86);
+    }
+    html.pwa-amoled-dark .pwa-offline-card {
+      background: #090b10;
+      border: 1px solid #242d3f;
+    }
+    html.pwa-amoled-dark .pwa-offline-card h2 {
+      color: #f8fafc;
+    }
+    html.pwa-amoled-dark .pwa-offline-card p {
+      color: #94a3b8;
+    }
   </style>
 </head>
 <body>
@@ -281,6 +344,7 @@
     (function() {
       const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyujBNG6L_o5s6zRgvC7B3UjCzZC53SBNmXgRNEfKS6cmhh6fJJkqwcKt-CE1F05fJ-0g/exec';
       const DISMISS_STORAGE_KEY = 'ejs_penjualan_pwa_install_dismissed_v1';
+      const PWA_THEME_STORAGE_KEY = 'ejs_pwa_theme_mode_v1';
 
       const shellEl = document.getElementById('pwaShell');
       const frameEl = document.getElementById('gasAppFrame');
@@ -292,7 +356,6 @@
       const btnDismissEl = document.getElementById('btnPwaDismiss');
       const offlineOverlayEl = document.getElementById('pwaOfflineOverlay');
       const btnRetryEl = document.getElementById('btnPwaRetry');
-      const metaThemeEl = document.getElementById('pwaThemeColorMeta');
       const topSafebarEl = document.querySelector('.pwa-top-safebar');
 
       function syncStandaloneViewportHeight() {
@@ -355,29 +418,69 @@
       }
       setTimeout(hideSplash, 7000);
 
+      const darkEntry = { color: '#000000', bg: '#000000', isDark: true };
       const tabThemePalette = {
-        piutang:  { color: '#1e40af', bg: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' },
-        overdue:  { color: '#b91c1c', bg: 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)' },
-        customer: { color: '#6d28d9', bg: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)' },
-        harga:    { color: '#c2410c', bg: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)' },
-        walog:    { color: '#15803d', bg: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)' },
-        salary:   { color: '#0f766e', bg: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)' }
+        dark:     darkEntry,
+        piutang:  { color: '#1e40af', bg: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)', isDark: false },
+        overdue:  { color: '#b91c1c', bg: 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)', isDark: false },
+        customer: { color: '#6d28d9', bg: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)', isDark: false },
+        harga:    { color: '#c2410c', bg: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)', isDark: false },
+        walog:    { color: '#15803d', bg: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)', isDark: false },
+        salary:   { color: '#0f766e', bg: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)', isDark: false },
+        suplyer:  { color: '#0369a1', bg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', isDark: false }
       };
       const allowedColors = {
+        '#000000': darkEntry,
         '#1e40af': tabThemePalette.piutang,
         '#b91c1c': tabThemePalette.overdue,
         '#6d28d9': tabThemePalette.customer,
         '#c2410c': tabThemePalette.harga,
         '#15803d': tabThemePalette.walog,
-        '#0f766e': tabThemePalette.salary
+        '#0f766e': tabThemePalette.salary,
+        '#0369a1': tabThemePalette.suplyer
       };
 
-      function applyPwaStatusBarTheme(entry) {
-        if (!entry) return;
-        document.documentElement.style.setProperty('--pwa-theme-color', entry.color);
-        if (topSafebarEl) topSafebarEl.style.background = entry.bg;
-        if (metaThemeEl) metaThemeEl.setAttribute('content', entry.color);
+      function replaceMetaThemeColor(colorHex) {
+        try {
+          const oldMetas = document.querySelectorAll('meta[name="theme-color"]');
+          for (let i = 0; i < oldMetas.length; i++) {
+            if (oldMetas[i] && oldMetas[i].parentNode) {
+              oldMetas[i].parentNode.removeChild(oldMetas[i]);
+            }
+          }
+          const freshMeta = document.createElement('meta');
+          freshMeta.setAttribute('name', 'theme-color');
+          freshMeta.setAttribute('id', 'pwaThemeColorMeta');
+          freshMeta.setAttribute('content', colorHex);
+          document.head.appendChild(freshMeta);
+        } catch (e) {
+          const fallback = document.getElementById('pwaThemeColorMeta');
+          if (fallback) fallback.setAttribute('content', colorHex);
+        }
       }
+
+      function applyPwaStatusBarTheme(entry, persistMode) {
+        if (!entry) return;
+        const isDark = Boolean(entry.isDark || entry.color === '#000000');
+        document.documentElement.classList.toggle('pwa-amoled-dark', isDark);
+        document.documentElement.style.setProperty('--pwa-theme-color', entry.color);
+        if (topSafebarEl) {
+          topSafebarEl.style.background = isDark ? '#000000' : entry.bg;
+        }
+        replaceMetaThemeColor(entry.color);
+        if (persistMode) {
+          try {
+            localStorage.setItem(PWA_THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+          } catch (e) {}
+        }
+      }
+
+      // Terapkan tema tersimpan saat shell baru dibuka (cegah kilatan biru saat dark mode)
+      try {
+        if (localStorage.getItem(PWA_THEME_STORAGE_KEY) === 'dark') {
+          applyPwaStatusBarTheme(darkEntry, false);
+        }
+      } catch (e) {}
 
       window.addEventListener('message', function(event) {
         try {
@@ -385,8 +488,12 @@
           if (!data || data.type !== 'ELSA_JAYA_TAB_THEME') return;
           const tabKey = String(data.tab || '').trim().toLowerCase();
           const colorKey = String(data.color || '').trim().toLowerCase();
+          if (data.darkMode === true || tabKey === 'dark' || colorKey === '#000000') {
+            applyPwaStatusBarTheme(darkEntry, true);
+            return;
+          }
           const matched = tabThemePalette[tabKey] || allowedColors[colorKey];
-          if (matched) applyPwaStatusBarTheme(matched);
+          if (matched) applyPwaStatusBarTheme(matched, true);
         } catch (err) {}
       });
 
